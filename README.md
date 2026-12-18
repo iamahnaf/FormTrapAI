@@ -160,6 +160,7 @@ The heatmap shows the relationships among the engineered numeric features and th
 ### Label distribution
 
 The distribution includes unlabeled rows (`-1`) alongside human (`0`) and bot (`1`) labels. Keeping the unlabeled group visible is important because those records are later used by self-training.
+The bars use coral for unlabeled rows, teal for humans, and gold for bots.
 
 ![Label distribution](docs/images/notebook-plot-2.png)
 
