@@ -1,0 +1,13 @@
+feature,mean_abs_shap,mean_signed_shap
+Message TF-IDF,0.9515746,0.5315332
+Phone length,0.69545764,-0.48641327
+Email length,0.4762534,-0.3591225
+Message length,0.29277864,0.024012258
+Special characters,0.053735517,0.0035522396
+Email provider flag,0.047276296,0.0012421799
+Word count,0.036580984,-0.0043821647
+Uppercase fraction,0.0053934874,0.00061228237
+Digit fraction,0.0016259429,-3.8344286e-05
+Digit in email,0.0,0.0
+Link count,0.0,0.0
+URL present,0.0,0.0
