@@ -1,0 +1,57 @@
+model,iteration,Human,Bot,remaining
+XGBoost,1,0,1082,2695
+XGBoost,2,0,1664,1031
+XGBoost,3,0,49,982
+XGBoost,4,0,14,968
+XGBoost,5,7,9,952
+XGBoost,6,1,12,939
+XGBoost,7,0,13,926
+XGBoost,8,0,6,920
+XGBoost,9,0,8,912
+XGBoost,10,0,6,906
+Random Forest,1,78,1603,2096
+Random Forest,2,51,786,1259
+Random Forest,3,42,90,1127
+Random Forest,4,48,52,1027
+Random Forest,5,23,21,983
+Random Forest,6,4,25,954
+Random Forest,7,3,20,931
+Random Forest,8,8,30,893
+Random Forest,9,0,4,889
+Random Forest,10,6,2,881
+Random Forest,11,9,1,871
+Random Forest,12,0,4,867
+Random Forest,13,0,0,867
+LightGBM,1,0,1427,2350
+LightGBM,2,0,1258,1092
+LightGBM,3,0,171,921
+LightGBM,4,0,33,888
+LightGBM,5,0,31,857
+LightGBM,6,0,9,848
+LightGBM,7,0,7,841
+LightGBM,8,0,2,839
+LightGBM,9,0,1,838
+LightGBM,10,0,4,834
+Logistic Regression,1,10,1,3766
+Logistic Regression,2,0,0,3766
+Extra Trees,1,531,2043,1203
+Extra Trees,2,313,642,248
+Extra Trees,3,111,18,119
+Extra Trees,4,5,22,92
+Extra Trees,5,1,13,78
+Extra Trees,6,8,7,63
+Extra Trees,7,0,0,63
+SGD,1,0,2425,1352
+SGD,2,0,13,1339
+SGD,3,0,0,1339
+Complement NB,1,345,613,2819
+Complement NB,2,104,713,2002
+Complement NB,3,191,132,1679
+Complement NB,4,89,35,1555
+Complement NB,5,22,16,1517
+Complement NB,6,5,3,1509
+Complement NB,7,2,0,1507
+Complement NB,8,0,0,1507
+Linear SVM,1,30,2,3745
+Linear SVM,2,0,1,3744
+Linear SVM,3,0,0,3744

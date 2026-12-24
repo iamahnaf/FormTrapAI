@@ -1,0 +1,5 @@
+outcome,count,median_length,url_share,blank_share
+Human accepted,33,37.0,0.09090909090909091,0.0
+Human flagged,33,344.0,0.9393939393939394,0.0
+Bot missed,9,37.0,0.4444444444444444,0.0
+Bot detected,306,98.0,0.9379084967320261,0.0

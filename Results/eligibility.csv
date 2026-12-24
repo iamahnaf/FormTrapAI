@@ -1,0 +1,12 @@
+model,params,cv_f1,first_batch
+Complement NB,"{""threshold"": 0.99, ""rounds"": 10, ""profile"": ""word5000"", ""norm"": false, ""alpha"": 0.001}",0.7430082444026005,958
+Extra Trees,"{""threshold"": 0.75, ""rounds"": 10, ""profile"": ""word500"", ""n_estimators"": 20, ""min_samples_leaf"": 1, ""max_features"": ""log2"", ""max_depth"": null, ""class_weight"": ""balanced""}",0.7453066785816922,2574
+LightGBM,"{""class_weight"": null, ""learning_rate"": 0.1, ""max_depth"": 5, ""n_estimators"": 30, ""profile"": ""word5000"", ""reg_lambda"": 1, ""rounds"": 10, ""threshold"": 0.825}",0.7562185434253246,1427
+Linear SVM,"{""threshold"": 0.99, ""rounds"": 20, ""profile"": ""bigram1000"", ""class_weight"": null, ""C"": 1}",0.7425035067740585,32
+Logistic Regression,"{""threshold"": 0.99, ""rounds"": 5, ""profile"": ""bigram1000"", ""class_weight"": null, ""C"": 1}",0.7469342526964494,11
+Random Forest,"{""class_weight"": null, ""max_depth"": 16, ""max_features"": ""sqrt"", ""min_samples_leaf"": 3, ""n_estimators"": 20, ""profile"": ""char2000"", ""rounds"": 20, ""threshold"": 0.775}",0.758193660707116,1681
+SGD,"{""threshold"": 0.8, ""rounds"": 20, ""profile"": ""char2000"", ""penalty"": ""l2"", ""learning_rate"": ""optimal"", ""class_weight"": null, ""alpha"": 0.01}",0.7446230672024579,2425
+XGBoost,"{""threshold"": 0.99, ""scale_pos_weight"": 1, ""rounds"": 20, ""reg_lambda"": 3, ""profile"": ""word5000"", ""n_estimators"": 30, ""max_depth"": 5, ""learning_rate"": 0.1}",0.7651233753514456,0
+XGBoost,"{""learning_rate"": 0.1, ""max_depth"": 5, ""n_estimators"": 30, ""profile"": ""word5000"", ""reg_lambda"": 3, ""rounds"": 20, ""scale_pos_weight"": 1, ""threshold"": 0.99}",0.7651233753514456,0
+XGBoost,"{""learning_rate"": 0.1, ""max_depth"": 5, ""n_estimators"": 30, ""profile"": ""word5000"", ""reg_lambda"": 3, ""rounds"": 20, ""scale_pos_weight"": 1, ""threshold"": 0.995}",0.7651233753514456,0
+XGBoost,"{""threshold"": 0.9, ""scale_pos_weight"": 1, ""rounds"": 10, ""reg_lambda"": 3, ""profile"": ""char2000"", ""n_estimators"": 30, ""max_depth"": 3, ""learning_rate"": 0.25}",0.7632463444082227,1082
