@@ -95,8 +95,8 @@ Five grouped folds scored 30 SSL configurations including refinement and 30 supe
 | Weighted F1 | 0.8568 | 0.8691 |
 | ROC AUC | 0.8286 | 0.7278 |
 | Bot average precision | 0.9544 | 0.8919 |
-| Final fit (s) | 0.304 | 2.014 |
-| Batch latency (ms per row) | 0.1122 | 0.3774 |
+| Final fit (s) | 0.308 | 2.302 |
+| Batch latency (ms per row) | 0.1154 | 0.4133 |
 | Compressed size (KiB) | 8.7 | 26.2 |
 
 The change in held-out Macro F1 was **+0.0164**. This is a paired comparison of tuned procedures on one split. Other hyperparameters may also differ.

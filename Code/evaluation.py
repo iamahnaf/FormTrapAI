@@ -46,18 +46,19 @@ def eligible_candidates(df, results):
     return pd.DataFrame(selected).sort_values('mean_test_score',ascending=False)
 
 
-def evaluate(df, chosen):
+def fit_pair(df, chosen, name):
+    """Refit one family on development data, without evaluating the holdout."""
     y, groups = s.labels(df), s.group_ids(df)
-    dev, test, folds = s.split_data(y, groups)
+    dev, _, _ = s.split_data(y, groups)
     pool = s.pool_for(y, groups, dev)
     messages, numbers = df.Message.fillna(''), s.numeric_features(df)
-    assert len(chosen) == 16 and chosen.mean_test_score.notna().all()
-    settings, models, rows, logs, hist, reports = {}, {}, [], [], [], {}
-    models_dir = ROOT/'Models'
-    models_dir.mkdir(exist_ok=True)
-    # Keep test outcomes out of model selection, including tie breaks.
-    for _, row in chosen.iterrows():
+    pair = chosen.loc[chosen.model == name].sort_values("mode", ascending=False)
+    if sorted(pair["mode"]) != ["SSL", "Supervised"]:
+        raise ValueError(f"Expected a supervised and SSL configuration for {name}")
+    settings, models, rows, logs, hist = {}, {}, [], [], []
+    for _, row in pair.iterrows():
         name, mode = row.model, row['mode']
+        print(f"Training {name} | {mode} ...", flush=True)
         params = json.loads(row.params)
         key = name+' / '+mode
         settings[key] = params
@@ -86,6 +87,52 @@ def evaluate(df, chosen):
         if len(confidence):
             count, edges = np.histogram(confidence, bins=np.linspace(.5,1,21))
             hist.extend(dict(model=name,left=x,count=n) for x,n in zip(edges,count))
+
+        print(f"Finished {mode} | CV Macro F1 {row.mean_test_score:.4f}", flush=True)
+
+    return dict(settings=settings, models=models, rows=rows, logs=logs, hist=hist)
+
+
+def training_summary(pair):
+    """Show the two selected scores and the actual number of examples added."""
+    frame = pd.DataFrame(pair["rows"]).set_index("mode")
+    return frame[["cv_f1", "cv_sd", "pseudo_labels"]].rename(columns={
+        "cv_f1": "CV Macro F1", "cv_sd": "Fold SD", "pseudo_labels": "Pseudo-labels"
+    }).round(4)
+
+
+def evaluate(df, chosen, fitted=None):
+    """Use notebook fits when supplied, or refit all families for standalone use."""
+    if fitted is None:
+        fitted = {name: fit_pair(df, chosen, name) for name in s.SETTINGS}
+
+    missing = set(s.SETTINGS) - fitted.keys()
+    if missing:
+        raise ValueError("Run the missing training cells first: " + ", ".join(sorted(missing)))
+
+    y = s.labels(df)
+    _, test, _ = s.split_data(y, s.group_ids(df))
+    numbers = s.numeric_features(df)
+    models_dir = ROOT / "Models"
+    models_dir.mkdir(exist_ok=True)
+
+    settings, models, rows, logs, hist, reports = {}, {}, [], [], [], {}
+    for name in s.SETTINGS:
+        pair = fitted[name]
+        settings.update(pair["settings"])
+        models.update(pair["models"])
+        rows.extend(row.copy() for row in pair["rows"])
+        logs.extend(pair["logs"])
+        hist.extend(pair["hist"])
+
+    for _, candidate in chosen.iterrows():
+        key = candidate.model + " / " + candidate["mode"]
+        if settings.get(key) != json.loads(candidate.params):
+            raise ValueError(f"Run the {candidate.model} cell again with the current settings.")
+
+    # Keep original validation order for exports.
+    order = dict(zip(zip(chosen.model, chosen["mode"]), range(len(chosen))))
+    rows.sort(key=lambda row: order[row["model"], row["mode"]])
     rank = pd.DataFrame(rows)
     winner = rank[rank['mode']=='SSL'].sort_values(['cv_f1','ms_per_row','size_kib'],
                                                   ascending=[False,True,True]).iloc[0].model

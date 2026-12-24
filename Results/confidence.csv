@@ -1,64 +1,4 @@
 model,left,count
-XGBoost,0.5,44
-XGBoost,0.525,71
-XGBoost,0.55,88
-XGBoost,0.575,148
-XGBoost,0.6,251
-XGBoost,0.625,131
-XGBoost,0.65,70
-XGBoost,0.675,256
-XGBoost,0.7,193
-XGBoost,0.725,90
-XGBoost,0.75,260
-XGBoost,0.775,157
-XGBoost,0.8,154
-XGBoost,0.825,180
-XGBoost,0.8500000000000001,290
-XGBoost,0.875,312
-XGBoost,0.9,438
-XGBoost,0.925,340
-XGBoost,0.95,281
-XGBoost,0.9750000000000001,23
-Random Forest,0.5,265
-Random Forest,0.525,284
-Random Forest,0.55,104
-Random Forest,0.575,181
-Random Forest,0.6,204
-Random Forest,0.625,116
-Random Forest,0.65,183
-Random Forest,0.675,128
-Random Forest,0.7,198
-Random Forest,0.725,194
-Random Forest,0.75,239
-Random Forest,0.775,252
-Random Forest,0.8,248
-Random Forest,0.825,286
-Random Forest,0.8500000000000001,259
-Random Forest,0.875,249
-Random Forest,0.9,183
-Random Forest,0.925,124
-Random Forest,0.95,63
-Random Forest,0.9750000000000001,17
-LightGBM,0.5,253
-LightGBM,0.525,47
-LightGBM,0.55,303
-LightGBM,0.575,69
-LightGBM,0.6,96
-LightGBM,0.625,70
-LightGBM,0.65,79
-LightGBM,0.675,95
-LightGBM,0.7,257
-LightGBM,0.725,224
-LightGBM,0.75,341
-LightGBM,0.775,216
-LightGBM,0.8,300
-LightGBM,0.825,310
-LightGBM,0.8500000000000001,216
-LightGBM,0.875,183
-LightGBM,0.9,233
-LightGBM,0.925,242
-LightGBM,0.95,209
-LightGBM,0.9750000000000001,34
 Logistic Regression,0.5,145
 Logistic Regression,0.525,271
 Logistic Regression,0.55,360
@@ -79,26 +19,6 @@ Logistic Regression,0.9,134
 Logistic Regression,0.925,59
 Logistic Regression,0.95,11
 Logistic Regression,0.9750000000000001,14
-Extra Trees,0.5,139
-Extra Trees,0.525,45
-Extra Trees,0.55,148
-Extra Trees,0.575,50
-Extra Trees,0.6,162
-Extra Trees,0.625,29
-Extra Trees,0.65,229
-Extra Trees,0.675,19
-Extra Trees,0.7,316
-Extra Trees,0.725,66
-Extra Trees,0.75,316
-Extra Trees,0.775,60
-Extra Trees,0.8,443
-Extra Trees,0.825,417
-Extra Trees,0.8500000000000001,56
-Extra Trees,0.875,17
-Extra Trees,0.9,399
-Extra Trees,0.925,18
-Extra Trees,0.95,345
-Extra Trees,0.9750000000000001,503
 SGD,0.5,493
 SGD,0.525,379
 SGD,0.55,151
@@ -159,3 +79,83 @@ Linear SVM,0.9,237
 Linear SVM,0.925,236
 Linear SVM,0.95,115
 Linear SVM,0.9750000000000001,51
+Random Forest,0.5,265
+Random Forest,0.525,284
+Random Forest,0.55,104
+Random Forest,0.575,181
+Random Forest,0.6,204
+Random Forest,0.625,116
+Random Forest,0.65,183
+Random Forest,0.675,128
+Random Forest,0.7,198
+Random Forest,0.725,194
+Random Forest,0.75,239
+Random Forest,0.775,252
+Random Forest,0.8,248
+Random Forest,0.825,286
+Random Forest,0.8500000000000001,259
+Random Forest,0.875,249
+Random Forest,0.9,183
+Random Forest,0.925,124
+Random Forest,0.95,63
+Random Forest,0.9750000000000001,17
+Extra Trees,0.5,139
+Extra Trees,0.525,45
+Extra Trees,0.55,148
+Extra Trees,0.575,50
+Extra Trees,0.6,162
+Extra Trees,0.625,29
+Extra Trees,0.65,229
+Extra Trees,0.675,19
+Extra Trees,0.7,316
+Extra Trees,0.725,66
+Extra Trees,0.75,316
+Extra Trees,0.775,60
+Extra Trees,0.8,443
+Extra Trees,0.825,417
+Extra Trees,0.8500000000000001,56
+Extra Trees,0.875,17
+Extra Trees,0.9,399
+Extra Trees,0.925,18
+Extra Trees,0.95,345
+Extra Trees,0.9750000000000001,503
+XGBoost,0.5,44
+XGBoost,0.525,71
+XGBoost,0.55,88
+XGBoost,0.575,148
+XGBoost,0.6,251
+XGBoost,0.625,131
+XGBoost,0.65,70
+XGBoost,0.675,256
+XGBoost,0.7,193
+XGBoost,0.725,90
+XGBoost,0.75,260
+XGBoost,0.775,157
+XGBoost,0.8,154
+XGBoost,0.825,180
+XGBoost,0.8500000000000001,290
+XGBoost,0.875,312
+XGBoost,0.9,438
+XGBoost,0.925,340
+XGBoost,0.95,281
+XGBoost,0.9750000000000001,23
+LightGBM,0.5,253
+LightGBM,0.525,47
+LightGBM,0.55,303
+LightGBM,0.575,69
+LightGBM,0.6,96
+LightGBM,0.625,70
+LightGBM,0.65,79
+LightGBM,0.675,95
+LightGBM,0.7,257
+LightGBM,0.725,224
+LightGBM,0.75,341
+LightGBM,0.775,216
+LightGBM,0.8,300
+LightGBM,0.825,310
+LightGBM,0.8500000000000001,216
+LightGBM,0.875,183
+LightGBM,0.9,233
+LightGBM,0.925,242
+LightGBM,0.95,209
+LightGBM,0.9750000000000001,34
