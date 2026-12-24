@@ -118,19 +118,68 @@ The classifier flagged {int(row.FP)} Human submissions and missed {int(row.FN)} 
     strongest = base.macro_f1.idxmax()
     readme = f"""# FormTrapAI
 
-**Detecting abusive web form submissions with semi-supervised learning**
+**Can a contact form catch automated spam without losing genuine requests?**
 
-[Notebook](Code/model.ipynb) · [Methodology](#methodology) · [Results](#results) · [Run the experiment](#run-the-experiment) · [Explainable AI](#explainable-ai)
+[How it works](#how-a-submission-is-scored) ? [Dataset](#what-the-data-looks-like) ? [Methodology](#methodology) ? [Results](#results) ? [Run the experiment](#run-the-experiment) ? [Explainable AI](#explainable-ai)
 
 ## The problem
 
-A public contact form receives genuine requests alongside automated spam. Letting spam through wastes review time. Blocking a genuine message can cost someone a reply. A useful filter needs to recognize both kinds of mistakes, especially on a server with limited CPU and memory.
+Imagine receiving this message through a public contact form.
 
-Only **1,906 of 5,766 submissions** have a label, and even those labels come from a hidden form field called a *honeypot*. Can a classifier learn from the remaining 3,860 submissions without amplifying errors in the original labels?
+> Can I reschedule my appointment for Monday?
 
-We compare eight classifiers. Each learns once from labeled data alone and again through self-training. We measure both versions on the same unseen messages.
+It sounds like a routine request. Yet when we ran this synthetic example through the saved XGBoost model with `reader@example.org` and a blank phone field, it returned a **98.56% Bot score**. A filter that silently discarded flagged messages could lose a real appointment request.
+
+FormTrapAI studies this trade-off on a CPU-based system. A missed bot adds spam to the inbox. A false alarm can cost a person a reply. The central challenge is that **3,860 of 5,766 submissions have no label**, and even the remaining labels are estimates.
+
+We tested whether a model could learn from those unlabeled submissions. For each of eight classifiers, we trained a supervised baseline using labeled rows and a semi-supervised learning (SSL) version that also learned from its own confident predictions. Both versions faced the same unseen messages.
+
+**Main finding.** Self-training improved {gains} of the eight test scores. The selected {winner} model caught {int(w.TP)} of {int(w.TP+w.FN)} submissions labeled Bot, but it also flagged {int(w.FP)} of {int(w.TN+w.FP)} labeled Human. That makes the false alarms as important as the detection rate.
+
+## How a submission is scored
+
+![A form submission splits into text and numeric features, which XGBoost combines to score the request. Dashed arrows show proposed review and inbox routes.](docs/figure-previews/01-request-flow.png)
+
+*Figure 1. From a submitted form to a proposed review decision.* [Vector PDF](docs/figure-previews/01-request-flow.pdf) ? [Editable SVG](docs/figure-previews/01-request-flow.svg)
+
+Follow the appointment example from left to right.
+
+1. **Receive the form.** The saved pipeline reads the message, email address and phone number. A blank phone field is allowed.
+2. **Represent the input as numbers.** The message provides short character patterns. For example, ?Monday? contains ?mon? and ?mond? after lowercasing. TF-IDF weights those patterns using the vocabulary learned during training. The example also has 43 message characters, seven words and a phone length of zero.
+3. **Calculate the Bot score.** XGBoost combines 2,000 text features with 11 numeric features. Its score describes how the model classifies this input. It cannot verify who submitted the form.
+4. **Route the request.** Under the proposed workflow, a flagged submission goes to a reviewer. A submission classified as Human goes to the inbox. The appointment example would reach the reviewer.
+
+> **Implementation status** ? The [notebook](Code/model.ipynb) trains and evaluates the model offline. The dashed arrows show a proposed integration. The repository does not run a live form handler, forward messages or block users.
+
+<details>
+<summary>Try the appointment example with the saved model</summary>
+
+Run this from the Code directory after [training the model](#run-the-experiment). Load only a trusted local pipeline.
+
+```python
+import joblib
+import pandas as pd
+
+pipeline = joblib.load("../Models/best_model.joblib")
+request = pd.DataFrame([{{
+    "Message": "Can I reschedule my appointment for Monday?",
+    "Email": "reader@example.org",
+    "Phone Number": "",
+}}])
+
+bot_score = pipeline.predict_proba(request)[0, 1]
+print(f"Bot score = {{bot_score:.2%}}")
+```
+
+The example is synthetic and has no verified class. The [holdout results](#what-the-winner-gets-wrong) measure errors against the project's labeling rules.
+
+</details>
 
 ## What the data looks like
+
+Each row represents one form submission. A *honeypot* is a hidden URL field that a person using the visible form would normally leave empty. A script that fills every field may populate it. We call the resulting labels **proxy labels** because this behavior is an indirect clue about the sender.
+
+The dataset uses a cutoff at row 1,906. A blank honeypot after that point stays unlabeled. Treating every blank as Human would turn thousands of unknown cases into training labels.
 
 | Submission group | Rows | Share | How the label is assigned |
 |---|---:|---:|---|
@@ -160,6 +209,8 @@ Each curve shows the fraction of a class at or below a given value. A gap betwee
 
 ## Methodology
 
+Figure 1 follows a single request through a trained model. The flowchart below shows how we built and tested that model. Follow the labeled branch to see where the test set is reserved, and the unlabeled branch to see which rows can enter training.
+
 ```mermaid
 flowchart TD
     A["5,766 form submissions"] --> B["1,906 proxy labels"]
@@ -179,11 +230,15 @@ flowchart TD
     L --> M["Explain the selected model with TreeSHAP"]
 ```
 
+*Figure 2. The complete experiment, from the original submissions to the explanation of the selected model.*
+
 ### 1. Create labels and protect the test set
 
 Preserve the source order because the labeling rule depends on it. Normalize message case and whitespace, then assign identical messages to one group. All blank messages share a group. There are 35 groups with conflicting labels. Keeping them together prevents copies of the same message from appearing on both sides of a split.
 
-Run the Python snippets in order from the **Code** directory.
+The **development set** is used to train and compare models. The **holdout set** stays separate until the model and settings have been chosen. Within development, five rounds of cross-validation rotate which message groups are used for validation.
+
+Run the methodology snippets in order from the **Code** directory, or follow the [notebook](Code/model.ipynb).
 
 ```python
 import ssl_models as s
@@ -228,6 +283,24 @@ vectorizer, scaler, X = s.encode(
 
 ### 3. Learn from unlabeled submissions
 
+A **pseudo-label** is a class assigned by the model to a previously unlabeled row. The loop below shows the final training run for the selected XGBoost configuration. During model selection, the same process runs on smaller training folds.
+
+![XGBoost self-training loop with 1,525 labeled rows, 3,777 eligible unlabeled rows and 381 separate test rows](docs/figure-previews/02-training-loop.png)
+
+*Figure 3. The selected XGBoost training loop and its independent holdout evaluation.* [Vector PDF](docs/figure-previews/02-training-loop.pdf) ? [Editable SVG](docs/figure-previews/02-training-loop.svg)
+
+**Where the rows went**
+
+| Stage | Rows | What happened |
+|---|---:|---|
+| Starting labels | 1,525 | The initial classifier learned from the development set. |
+| Eligible pool | 3,777 | Excluding 83 overlaps protected the 381 test rows. |
+| First round | 1,082 | The model accepted these rows and scored the remaining 2,695 again after refitting. |
+| All ten rounds | 2,871 | This total includes the first round. The remaining 906 rows stayed unlabeled. |
+| Final fit | 4,396 | The model learned from 1,525 original labels plus 2,871 pseudo-labels. |
+
+**What the 0.90 threshold means.** During self-training, a row with a Bot score of 0.94 qualifies as Bot. A score of 0.04 qualifies as Human because the Human score is 0.96. A score of 0.70 stays in the pool for a later round. This threshold determines which examples can join training. It does not define a live blocking rule.
+
 For each family, the supervised baseline stops after fitting labeled examples. The semi-supervised version repeats the following steps with its own predictions.
 
 1. Fit the classifier on the current training set.
@@ -239,11 +312,11 @@ The last fit includes the final accepted batch. Linear SVM uses grouped sigmoid 
 
 ![Examples accepted per iteration, remaining pool, confidence and pseudo-label composition](docs/images/self-training.png)
 
-The selected {winner} run added **{int(accepted.Bot.sum()):,} Bot and {int(accepted.Human.sum()):,} Human pseudo-labels**. It left {int(accepted.remaining.iloc[-1]):,} submissions unused. This imbalance makes independent review important. Confidence alone cannot establish whether a pseudo-label is correct.
+The [iteration log](Results/pseudo_labels.csv) shows that the selected {winner} run added **{int(accepted.Bot.sum()):,} Bot and {int(accepted.Human.sum()):,} Human pseudo-labels**. It left {int(accepted.remaining.iloc[-1]):,} submissions unused. This imbalance makes independent review important. Confidence alone cannot establish whether a pseudo-label is correct.
 
 ### 4. Tune and compare the classifiers
 
-Each of the eight families receives 30 randomized configurations in each training mode. Five grouped folds score each configuration. The top three SSL families receive a focused grid search over a classifier parameter and nearby confidence thresholds. This gives those families additional search budget.
+We use `RandomizedSearchCV` to try 30 configurations for each of eight model families in each training mode. Five grouped folds score each configuration. The top three SSL families receive a focused `GridSearchCV` search over a classifier parameter and nearby confidence thresholds. This gives those families additional search budget.
 
 | Search setting | Values |
 |---|---|
@@ -291,6 +364,13 @@ Follow a model name for its search space and class-specific results. The change 
 
 ### What the winner gets wrong
 
+Read the confusion matrices by row. The first row contains submissions labeled Human. The second contains those labeled Bot. Columns show the predicted class.
+
+| {winner} outcome | Predicted Human | Predicted Bot |
+|---|---:|---:|
+| Labeled Human | {int(w.TN)} correctly accepted | {int(w.FP)} false alarms |
+| Labeled Bot | {int(w.FN)} missed bots | {int(w.TP)} detected bots |
+
 ![Confusion matrices with proxy labels on rows and predictions on columns](docs/images/confusion.png)
 
 The winner caught **{int(w.TP)} of {int(w.TP+w.FN)} Bots** but flagged **{int(w.FP)} of {int(w.TN+w.FP)} Human submissions**. Its {w.accuracy:.2%} accuracy hides that cost. Use the scores to prioritize manual review until independently labeled data shows that the false-positive rate is acceptable.
@@ -330,7 +410,7 @@ The horizontal axis shows the original field value. The vertical axis shows how 
 
 ![SHAP waterfall examples for correct decisions, false alarms and missed bots](docs/images/shap-examples.png)
 
-In the lower-left example, email length reduced Bot log-odds by about 0.77, but message text added 0.76. The remaining features lowered the score further without crossing the decision boundary. The model assigned a **90.6% Bot score** to a submission labeled Human. This illustrates why even confident predictions need review.
+The lower-left panel shows a real holdout example labeled Human, distinct from the synthetic appointment request at the start. Here, email length reduced Bot log-odds by about 0.77, but message text added 0.76. The remaining features lowered the score further without crossing the decision boundary. The model assigned a **90.6% Bot score** to a submission labeled Human. This illustrates why even confident predictions need review.
 
 Each panel shows one example near its group's median score. SHAP explains the model's reasoning under the honeypot labeling rules. It cannot verify the sender's identity or establish causality.
 
